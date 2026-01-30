@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Caisse POS</title>
+<script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-gray-50 h-screen flex flex-col overflow-hidden">
+
+<!-- HEADER -->
+<header class="bg-gradient-to-r from-blue-600 to-blue-700 shadow-lg">
+  <div class="px-6 py-4">
+    
+    <div class="flex justify-between items-center">
+      
+      <!-- LEFT INFO -->
+      <div class="text-white">
+        <div class="flex items-center gap-3">
+          <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"/>
+          </svg>
+          <div>
+            <div class="text-2xl font-bold">Point de Vente</div>
+            <div id="dateTime" class="text-sm text-blue-100"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CENTER STORE INFO -->
+      <div class="text-center text-white">
+        <div id="storeName" class="text-xl font-bold mb-1"></div>
+        <div class="text-sm text-blue-100">
+          Caissier(ère) : <span id="cashierName" class="font-semibold"></span>
+        </div>
+      </div>
+
+      <!-- RIGHT ACTIONS -->
+      <div class="flex gap-3">
+        <button onclick="goBack()" 
+          class="bg-white text-blue-600 px-5 py-2.5 rounded-lg font-semibold hover:bg-blue-50 transition-colors shadow-md flex items-center gap-2">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
+          </svg>
+          Retour
+        </button>
+
+        <button onclick="resetCart()" 
+          class="bg-red-500 text-white px-5 py-2.5 rounded-lg font-semibold hover:bg-red-600 transition-colors shadow-md flex items-center gap-2">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+          </svg>
+          Nouveau ticket
+        </button>
+      </div>
+
+    </div>
+  </div>
+</header>
+
+<!-- CONTENT -->
+<div class="flex flex-1 overflow-hidden">
+
+  <!-- LEFT PANEL - SCAN & INPUT -->
+  <div class="w-2/5 bg-white border-r border-gray-200 flex flex-col">
+    
+    <div class="p-6 flex flex-col gap-4 flex-1 overflow-auto">
+
+      <!-- SCAN SECTION -->
+      <div class="bg-gradient-to-br from-blue-50 to-indigo-50 p-5 rounded-xl border border-blue-200">
+        <h2 class="font-bold text-lg mb-3 text-blue-900 flex items-center gap-2">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z"/>
+          </svg>
+          Scanner code-barres
+        </h2>
+
+        <input
+          id="barcodeInput"
+          placeholder="Scannez ou saisissez le code-barres..."
+          class="border-2 border-blue-300 rounded-lg p-3 w-full focus:outline-none focus:ring-2 focus:ring-blue-500 text-lg"
+          autofocus
+        />
+      </div>
+
+      <div class="text-center text-gray-400 font-semibold">OU</div>
+
+      <!-- MANUAL SEARCH -->
+      <div class="bg-gradient-to-br from-green-50 to-emerald-50 p-5 rounded-xl border border-green-200">
+        <h2 class="font-bold text-lg mb-3 text-green-900 flex items-center gap-2">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+          </svg>
+          Recherche manuelle
+        </h2>
+
+        <input
+          id="manualInput"
+          placeholder="Nom du produit..."
+          class="border-2 border-green-300 rounded-lg p-3 w-full focus:outline-none focus:ring-2 focus:ring-green-500 mb-3"
+        />
+
+        <button onclick="manualAddProduct()" 
+          class="bg-green-600 text-white p-3 rounded-lg w-full font-semibold hover:bg-green-700 transition-colors flex items-center justify-center gap-2">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"/>
+          </svg>
+          Ajouter au panier
+        </button>
+      </div>
+
+      <!-- NUMPAD -->
+      <div class="bg-gray-50 p-5 rounded-xl border border-gray-200">
+        <h3 class="font-bold text-lg mb-3 text-gray-800 flex items-center gap-2">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 20l4-16m2 16l4-16M6 9h14M4 15h14"/>
+          </svg>
+          Quantité
+        </h3>
+
+        <input
+          id="qtyInput"
+          type="text"
+          value="1"
+          readonly
+          class="border-2 border-gray-300 rounded-lg p-4 w-full text-center text-3xl font-bold mb-4 bg-white"
+        />
+
+        <div class="grid grid-cols-3 gap-2">
+          <button onclick="numPad('7')" class="pad">7</button>
+          <button onclick="numPad('8')" class="pad">8</button>
+          <button onclick="numPad('9')" class="pad">9</button>
+
+          <button onclick="numPad('4')" class="pad">4</button>
+          <button onclick="numPad('5')" class="pad">5</button>
+          <button onclick="numPad('6')" class="pad">6</button>
+
+          <button onclick="numPad('1')" class="pad">1</button>
+          <button onclick="numPad('2')" class="pad">2</button>
+          <button onclick="numPad('3')" class="pad">3</button>
+
+          <button onclick="clearQty()" class="pad bg-red-500 text-white hover:bg-red-600">
+            <svg class="w-5 h-5 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+            </svg>
+          </button>
+          <button onclick="numPad('0')" class="pad">0</button>
+          <button onclick="validateQty()" class="pad bg-green-500 text-white hover:bg-green-600">
+            <svg class="w-5 h-5 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- RIGHT PANEL - CART -->
+  <div class="flex-1 flex flex-col bg-gray-50">
+    
+    <div class="p-6 flex flex-col h-full">
+
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="font-bold text-2xl text-gray-800 flex items-center gap-2">
+          <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/>
+          </svg>
+          Panier
+        </h2>
+        
+        <div class="text-sm text-gray-500 font-semibold">
+          <span id="cartItemCount">0</span> article(s)
+        </div>
+      </div>
+
+      <!-- CART TABLE -->
+      <div class="flex-1 overflow-hidden bg-white rounded-xl shadow-lg border border-gray-200">
+        <div class="overflow-auto h-full">
+          <table class="w-full">
+            <thead class="bg-gradient-to-r from-gray-100 to-gray-50 sticky top-0 z-10">
+              <tr class="border-b border-gray-200">
+                <th class="p-4 text-left font-bold text-gray-700">Produit</th>
+                <th class="p-4 text-center font-bold text-gray-700">Prix unitaire</th>
+                <th class="p-4 text-center font-bold text-gray-700">Quantité</th>
+                <th class="p-4 text-center font-bold text-gray-700">Total</th>
+                <th class="p-4 text-center font-bold text-gray-700">Action</th>
+              </tr>
+            </thead>
+
+            <tbody id="cartTable" class="divide-y divide-gray-100">
+              <!-- Les lignes seront ajoutées par JS -->
+            </tbody>
+          </table>
+
+          <!-- EMPTY STATE -->
+          <div id="emptyCart" class="text-center py-16 px-4">
+            <svg class="w-24 h-24 mx-auto text-gray-300 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/>
+            </svg>
+            <p class="text-gray-400 text-lg font-semibold">Le panier est vide</p>
+            <p class="text-gray-400 text-sm mt-2">Scannez ou ajoutez des produits pour commencer</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- TOTAL + ACTIONS -->
+      <div class="mt-4 bg-white p-6 rounded-xl shadow-lg border border-gray-200">
+        <div class="flex justify-between items-center">
+
+          <div class="flex-1">
+            <div class="text-gray-600 text-sm font-semibold mb-1">MONTANT TOTAL</div>
+            <div class="flex items-baseline gap-2">
+              <span id="totalAmount" class="text-5xl font-bold text-green-600">0</span>
+              <span class="text-2xl font-bold text-gray-600">FCFA</span>
+            </div>
+          </div>
+
+          <div class="flex gap-3">
+            <button onclick="printTicket()" id="printBtn"
+              class="bg-gradient-to-r from-green-500 to-green-600 text-white px-8 py-4 rounded-xl text-lg font-bold hover:from-green-600 hover:to-green-700 transition-all shadow-lg hover:shadow-xl disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-3">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/>
+              </svg>
+              Imprimer ticket
+            </button>
+          </div>
+
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+</div>
+
+<style>
+.pad {
+  background: linear-gradient(to bottom, #f3f4f6, #e5e7eb);
+  padding: 20px;
+  border-radius: 12px;
+  font-size: 24px;
+  font-weight: bold;
+  border: 2px solid #d1d5db;
+  transition: all 0.2s;
+  color: #374151;
+}
+.pad:hover {
+  background: linear-gradient(to bottom, #e5e7eb, #d1d5db);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+}
+.pad:active {
+  transform: translateY(0);
+}
+
+/* Animation pour les lignes du panier */
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateX(-20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+tbody tr {
+  animation: slideIn 0.3s ease-out;
+}
+
+/* Style pour les lignes du tableau */
+tbody tr:hover {
+  background-color: #f9fafb;
+}
+</style>
+
+<script>
+
+// ================= DATE HEURE LIVE =================
+function updateDateTime() {
+  const now = new Date();
+  const formatted = now.toLocaleDateString('fr-FR') + " " + now.toLocaleTimeString('fr-FR');
+  
+  const dateTimeEl = document.getElementById("dateTime");
+  if (dateTimeEl) {
+    dateTimeEl.textContent = formatted;
+  }
+}
+
+updateDateTime();
+setInterval(updateDateTime, 1000);
+
+
+// ================= INIT STORE INFO =================
+document.addEventListener('DOMContentLoaded', function() {
+  document.getElementById("storeName").textContent = "SUPERMARCHÉ EXCELLENCE";
+  document.getElementById("cashierName").textContent = "Marie Dupont";
+});
+
+
+// ================= NAVIGATION =================
+function goBack() {
+  if (typeof cart !== 'undefined' && cart.length > 0) {
+    if (!confirm("Vous avez des articles dans le panier. Voulez-vous vraiment quitter ?")) {
+      return;
+    }
+  }
+  window.location.href = "index.html";
+}
+
+
+// ================= NUMPAD =================
+function numPad(value) {
+  const input = document.getElementById("qtyInput");
+  
+  if (input.value === "0" || input.value === "1") {
+    input.value = value;
+  } else {
+    input.value += value;
+  }
+}
+
+function clearQty() {
+  document.getElementById("qtyInput").value = "1";
+}
+
+function validateQty() {
+  const qty = parseInt(document.getElementById("qtyInput").value);
+  console.log("Quantité validée :", qty);
+}
+
+
+// ================= CART ACTIONS =================
+function resetCart() {
+  if (typeof cart === 'undefined' || cart.length === 0) {
+    alert("Le panier est déjà vide");
+    return;
+  }
+  
+  if (!confirm("Voulez-vous vraiment vider le panier ?")) {
+    return;
+  }
+  
+  if (typeof window.resetCartFromJS === 'function') {
+    window.resetCartFromJS();
+  }
+  
+  document.getElementById("qtyInput").value = "1";
+}
+
+
+// ================= AJOUT MANUEL =================
+function manualAddProduct() {
+  const nameInput = document.getElementById("manualInput");
+  const qtyInput = document.getElementById("qtyInput");
+  
+  const name = nameInput.value.trim();
+  const qty = parseInt(qtyInput.value) || 1;
+  
+  if (!name) {
+    alert("Veuillez saisir un nom de produit");
+    nameInput.focus();
+    return;
+  }
+  
+  if (typeof window.manualAdd === 'function') {
+    window.manualAdd(name, qty);
+    nameInput.value = "";
+    qtyInput.value = "1";
+    
+    setTimeout(() => {
+      document.getElementById("barcodeInput").focus();
+    }, 100);
+  } else {
+    console.error("La fonction manualAdd() n'est pas définie dans caisse.js");
+  }
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+  const manualInput = document.getElementById('manualInput');
+  if (manualInput) {
+    manualInput.addEventListener('keypress', function(e) {
+      if (e.key === 'Enter') {
+        manualAddProduct();
+      }
+    });
+  }
+});
+
+
+// ================= IMPRIMER TICKET =================
+async function printTicket() {
+  if (typeof cart === 'undefined' || cart.length === 0) {
+    alert("Le panier est vide. Ajoutez des produits avant d'imprimer.");
+    return;
+  }
+
+  const storeName = document.getElementById("storeName").textContent;
+  const cashierName = document.getElementById("cashierName").textContent;
+  const dateTime = new Date().toLocaleString('fr-FR');
+  const total = cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
+
+  const ticketData = {
+    storeName: storeName,
+    cashierName: cashierName,
+    dateTime: dateTime,
+    items: cart.map(item => ({
+      name: item.name,
+      qty: item.qty,
+      price: item.price,
+      total: item.price * item.qty
+    })),
+    total: total
+  };
+
+  try {
+    const result = await window.api.printTicket(ticketData);
+    
+    if (result.canceled) {
+      console.log("Impression annulée");
+      return;
+    }
+
+    alert(`Ticket enregistré avec succès !\n\nEmplacement : ${result.filePath}`);
+    
+    if (confirm("Voulez-vous vider le panier ?")) {
+      if (typeof window.resetCartFromJS === 'function') {
+        window.resetCartFromJS();
+      }
+    }
+    
+  } catch (error) {
+    console.error("Erreur lors de l'impression :", error);
+    alert("Erreur lors de la génération du ticket. Veuillez réessayer.");
+  }
+}
+
+</script>
+<!-- Charger le script de la caisse (handlers) -->
+<script src="caisse.js"></script>
+
+</body>
+</html>

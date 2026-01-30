@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <title>Produits</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 min-h-screen">
+
+  <!-- HEADER -->
+  <header class="bg-white shadow p-4 flex justify-between items-center">
+    <h1 class="text-xl font-bold">🛒 Gestion des produits</h1>
+    <button onclick="goBack()"
+      class="bg-gray-200 px-4 py-2 rounded hover:bg-gray-300">
+      Retour
+    </button>
+  </header>
+
+  <!-- CONTENU -->
+  <main class="p-6 max-w-5xl mx-auto">
+
+    <!-- ACTION BAR -->
+    <div class="flex justify-between items-center mb-6">
+      <h2 class="text-lg font-semibold">Liste des produits</h2>
+
+      <button onclick="openCreateModal()"
+        class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700">
+        + Nouveau produit
+      </button>
+    </div>
+
+    <!-- TABLE -->
+    <div class="bg-white rounded-xl shadow overflow-hidden">
+      <table class="w-full text-sm">
+        <thead class="bg-gray-50">
+          <tr>
+            <th class="text-left p-3">Nom</th>
+            <th class="text-left p-3">Prix</th>
+            <th class="text-left p-3">Code-barres</th>
+            <th class="text-left p-3">Description</th>
+            <th class="text-left p-3">Quantité</th>
+            <th class="text-left p-3">Catégorie</th>
+            <th class="text-right p-3">Actions</th>
+          </tr>
+        </thead>
+
+        <tbody id="productsTable"></tbody>
+      </table>
+    </div>
+
+  </main>
+
+  <!-- MODAL CREATE / EDIT -->
+  <div id="productModal"
+    class="hidden fixed inset-0 bg-black bg-opacity-40 flex items-center justify-center">
+
+    <div class="bg-white rounded-xl p-6 w-full max-w-md">
+
+      <h3 id="modalTitle" class="text-lg font-bold mb-4">
+        Nouveau produit
+      </h3>
+
+      <input id="productName" type="text" placeholder="Nom du produit"
+        class="w-full border rounded p-3 mb-3" />
+
+      <input id="productPrice" type="number" placeholder="Prix"
+        class="w-full border rounded p-3 mb-3" />
+
+      <input id="productBarcode" type="text" placeholder="Code-barres"
+        class="w-full border rounded p-3 mb-3" />
+
+      <input id="productDescription" type="text" placeholder="Description"
+        class="w-full border rounded p-3 mb-3" />
+
+      <input id="productQuantity" type="number" placeholder="Quantité"
+        class="w-full border rounded p-3 mb-3" />
+
+      <select id="productCategory" class="w-full border rounded p-3 mb-4">
+        <option value="">-- Sélectionner une catégorie --</option>
+      </select>
+
+      <div class="flex justify-end gap-3">
+        <button onclick="closeModal()"
+          class="px-4 py-2 bg-gray-200 rounded hover:bg-gray-300">
+          Annuler
+        </button>
+
+        <button onclick="saveProduct()"
+          class="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700">
+          Enregistrer
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <script src="products.js"></script>
+</body>
+</html>

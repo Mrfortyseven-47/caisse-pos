@@ -1,0 +1,40 @@
+{
+  "name": "caisse-pos",
+  "version": "1.0.0",
+  "description": "Caisse enregistreuse POS",
+  "main": "main.js",
+  "type": "commonjs",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder",
+    "dist:win": "electron-builder --win"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "devDependencies": {
+    "electron": "^40.1.0",
+    "electron-builder": "^24.13.3"
+  },
+  "dependencies": {
+    "better-sqlite3": "^12.6.2",
+    "sqlite3": "^5.1.7"
+  },
+  "build": {
+    "appId": "com.mesacaisse.pos",
+    "productName": "MESA POS",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "src/**/*",
+      "main.js",
+      "preload.js",
+      "db.js",
+      "package.json"
+    ],
+    "win": {
+      "target": "nsis"
+    }
+  }
+}
